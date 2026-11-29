@@ -1,3 +1,6 @@
+name: Deploy prod + dev to GitHub Pages
+
+# main → https://<user>.github.io/receipt-analyzer/      (prod)
 # dev  → https://<user>.github.io/receipt-analyzer/dev/  (dev)
 on:
   push:
@@ -36,12 +39,19 @@ jobs:
       - name: Assemble site
         run: |
           set -e
+          # Find the app folder (root, or a subfolder created by a manual web upload)
+          find_app () {
+            if [ -f "$1/index.html" ] && [ -f "$1/js/app.js" ]; then echo "$1"; return; fi
+            dirname "$(find "$1" -path '*/js/app.js' -not -path '*/node_modules/*' | head -1)" | xargs dirname
+          }
           copy_app () {
+            src="$(find_app "$1")"
+            echo "Using app from: $src"
             mkdir -p "$2"
-            cp -r "$1"/index.html "$1"/styles.css "$1"/js "$1"/vendor "$2"/
+            cp -r "$src"/index.html "$src"/styles.css "$src"/js "$src"/vendor "$2"/
           }
           copy_app prod _site
-          if [ -f dev/index.html ]; then copy_app dev _site/dev; fi
+          if [ -d dev ] && find dev -path '*/js/app.js' | grep -q .; then copy_app dev _site/dev; fi
           touch _site/.nojekyll
           find _site -maxdepth 2 -type f | sort
 
@@ -51,5 +61,3 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
-
-Antigravity
