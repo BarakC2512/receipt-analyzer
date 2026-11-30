@@ -242,3 +242,16 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; letter-spacing: -.005e
   content: 'DEV'; font-size: 11px; font-weight: 700; letter-spacing: .08em;
   background: hsl(32 90% 52%); color: #fff; padding: 2px 8px; border-radius: 6px;
 }
+
+/* History actions */
+.history-tools { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.history .h-side { grid-row: span 2; display: flex; align-items: center; gap: 10px; }
+.history .h-side .h-amt { grid-row: auto; }
+.h-actions { display: flex; gap: 4px; }
+.icon-btn {
+  border: 0; background: hsl(38 25% 92%); width: 34px; height: 34px; border-radius: 10px;
+  cursor: pointer; font-size: 15px; display: grid; place-items: center; transition: background .15s, transform .1s;
+}
+.icon-btn:hover { background: hsl(38 25% 86%); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn.danger:hover { background: hsl(4 70% 92%); }

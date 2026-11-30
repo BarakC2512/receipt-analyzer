@@ -345,18 +345,42 @@ $('#month-mode').addEventListener('click', (e) => {
 // ---------------- history ----------------
 function renderHistory() {
   $('#history-empty').hidden = receipts.length > 0;
+  $('#history-tools').hidden = receipts.length === 0;
   const sorted = [...receipts].sort((a, b) => (b.meta.date || b.addedAt).localeCompare(a.meta.date || a.addedAt));
   $('#history-list').innerHTML = sorted.map((r) => {
     const parts = breakdown(r.items);
     return `<li data-id="${r.id}">
       <span class="h-title">${esc(r.meta.store || 'קבלה')}${r.meta.branch ? ` · ${esc(r.meta.branch)}` : ''}</span>
-      <span class="h-amt">${fmt(r.meta.total ?? r.itemsSum)}</span>
+      <span class="h-side">
+        <span class="h-amt">${fmt(r.meta.total ?? r.itemsSum)}</span>
+        <span class="h-actions">
+          <button type="button" class="icon-btn" data-act="download" title="הורדת הרשימה (CSV)" aria-label="הורדת הרשימה">⬇</button>
+          <button type="button" class="icon-btn danger" data-act="delete" title="מחיקה מההיסטוריה" aria-label="מחיקה מההיסטוריה">🗑</button>
+        </span>
+      </span>
       <span class="h-sub">${fmtDate(r.meta.date)} · ${r.items.length} שורות · ${parts[0] ? `הכי הרבה: ${esc(parts[0].name)}` : ''}</span>
       <span class="h-strip">${parts.map((p) => `<i style="flex:${p.value};background:${p.color}"></i>`).join('')}</span>
     </li>`;
   }).join('');
-  $('#history-list').querySelectorAll('li').forEach((li) => li.addEventListener('click', () => showReceipt(li.dataset.id)));
+  $('#history-list').querySelectorAll('li').forEach((li) => li.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    const rec = receipts.find((r) => r.id === li.dataset.id);
+    if (!rec) return;
+    if (act === 'download') {
+      downloadCsv([csvHeader, ...csvRows(rec)], `receipt-${rec.meta.date || 'export'}.csv`);
+    } else if (act === 'delete') {
+      if (!confirm(`למחוק את הקבלה מ‑${fmtDate(rec.meta.date) || 'ההיסטוריה'}?`)) return;
+      receipts = receipts.filter((r) => r.id !== rec.id);
+      save(LS_RECEIPTS, receipts);
+      if (currentId === rec.id) { currentId = null; $('#result').hidden = true; $('#empty-state').hidden = false; }
+      toast('הקבלה נמחקה');
+      renderHistory();
+    } else {
+      showReceipt(rec.id);
+    }
+  }));
 }
+$('#history-export').addEventListener('click', () => downloadCsv([csvHeader, ...receipts.flatMap(csvRows)], 'all-receipts.csv'));
 
 // ---------------- navigation ----------------
 function switchView(name) {
