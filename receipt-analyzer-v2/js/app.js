@@ -392,6 +392,11 @@ function switchView(name) {
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => switchView(t.dataset.view)));
 
 // ---------------- boot ----------------
+fetch('version.json', { cache: 'no-store' })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((v) => { if (v?.version) $('#app-version').textContent = `גרסה ${v.version}`; })
+  .catch(() => {});
+
 const qsUrl = new URLSearchParams(location.search).get('url');
 if (qsUrl) {
   $('#receipt-url').value = qsUrl;

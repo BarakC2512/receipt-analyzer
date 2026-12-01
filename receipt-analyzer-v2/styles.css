@@ -255,3 +255,5 @@ h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; letter-spacing: -.005e
 .icon-btn:hover { background: hsl(38 25% 86%); }
 .icon-btn:active { transform: scale(.94); }
 .icon-btn.danger:hover { background: hsl(4 70% 92%); }
+
+.foot { text-align: center; padding: 0 16px 28px; color: var(--ink-3); font-size: 12px; font-family: var(--mono); direction: ltr; }
