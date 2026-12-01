@@ -39,8 +39,11 @@ button, input, select { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-mark { font-size: 26px; filter: saturate(.9); }
-.brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.brand-mark { width: 38px; height: 38px; display: block; flex-shrink: 0; }
+.brand h1, .brand-name { font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1; }
+.brand-super { color: #F46E38; }
+.brand-mark-word { color: #EAA30A; }
+.brand-it { color: #12985B; }
 .tabs { display: flex; gap: 4px; background: hsl(38 25% 88%); padding: 4px; border-radius: 999px; }
 .tab {
   border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; cursor: pointer;
