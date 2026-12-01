@@ -2,6 +2,7 @@ name: Deploy prod + dev to GitHub Pages
 
 # prod → https://<user>.github.io/receipt-analyzer/      = latest tag v* (e.g. v1.2.0)
 # dev  → https://<user>.github.io/receipt-analyzer/dev/  = dev branch
+# The assembled site is pushed to the gh-pages branch (Pages source = gh-pages / root).
 on:
   push:
     branches: [dev]
@@ -16,20 +17,15 @@ on:
         default: ''
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout (all branches + tags)
         uses: actions/checkout@v4
@@ -74,9 +70,12 @@ jobs:
           touch _site/.nojekyll
           find _site -maxdepth 2 -type f | sort
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish to gh-pages branch
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Deploy prod=${{ steps.refs.outputs.prod }} dev=${{ steps.refs.outputs.dev_sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
