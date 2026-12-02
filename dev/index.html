@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SuperMarkIt – ניתוח קבלות לפי קטגוריות</title>
+  <meta name="description" content="הדביקו קישור לקבלה דיגיטלית וקבלו פילוג הוצאות לפי קטגוריות: ירקות, פירות, מוצרי חלב, מאפייה, קפואים ועוד – כולל היסטוריה ומגמות חודשיות." />
+  <meta name="theme-color" content="#f6f1e7" />
+  <meta name="google-site-verification" content="5pfO-cgdGi14sfhjM9ebH44tUtWzI-rpxF66vpmi58I" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='24' y='10' width='21' height='27' rx='3.2' fill='%23FFFFFF' stroke='%231A2436' stroke-width='3'/%3E%3Crect x='28' y='15.5' width='13' height='3.8' rx='1.9' fill='%23EB4B43'/%3E%3Crect x='28' y='21.5' width='13' height='3.8' rx='1.9' fill='%23F2B705'/%3E%3Crect x='28' y='27.5' width='13' height='3.8' rx='1.9' fill='%2312985B'/%3E%3Cpath d='M9 17H16L22 41H47.5L52 24H45' stroke='%231A2436' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M22 41C18 41 18 47 22 47H47' stroke='%231A2436' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='53' r='4.2' fill='%232563EB' stroke='%231A2436' stroke-width='2.6'/%3E%3Ccircle cx='43' cy='53' r='4.2' fill='%232563EB' stroke='%231A2436' stroke-width='2.6'/%3E%3Cpath d='M51 7.5L52.2 10.7L55.5 12L52.2 13.3L51 16.5L49.8 13.3L46.5 12L49.8 10.7L51 7.5Z' fill='%231A2436'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="24" y="10" width="21" height="27" rx="3.2" fill="#FFFFFF" stroke="#1A2436" stroke-width="3"/>
+        <rect x="28" y="15.5" width="13" height="3.8" rx="1.9" fill="#EB4B43"/>
+        <rect x="28" y="21.5" width="13" height="3.8" rx="1.9" fill="#F2B705"/>
+        <rect x="28" y="27.5" width="13" height="3.8" rx="1.9" fill="#12985B"/>
+        <path d="M9 17H16L22 41H47.5L52 24H45" stroke="#1A2436" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 41C18 41 18 47 22 47H47" stroke="#1A2436" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="25" cy="53" r="4.2" fill="#2563EB" stroke="#1A2436" stroke-width="2.6"/>
+        <circle cx="43" cy="53" r="4.2" fill="#2563EB" stroke="#1A2436" stroke-width="2.6"/>
+        <path d="M51 7.5L52.2 10.7L55.5 12L52.2 13.3L51 16.5L49.8 13.3L46.5 12L49.8 10.7L51 7.5Z" fill="#1A2436"/>
+      </svg>
+      <h1 class="brand-name" dir="ltr"><span class="brand-super">Super</span><span class="brand-mark-word">Mark</span><span class="brand-it">It</span></h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button id="tab-analyze" class="tab active" role="tab" data-view="analyze">קבלה</button>
+      <button id="tab-trends" class="tab" role="tab" data-view="trends">מגמות</button>
+      <button id="tab-history" class="tab" role="tab" data-view="history">היסטוריה</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ANALYZE -->
+    <section id="view-analyze" class="view active">
+      <form id="url-form" class="intake paper">
+        <label for="receipt-url" class="intake-label">הדביקו קישור לקבלה דיגיטלית</label>
+        <div class="intake-row">
+          <input id="receipt-url" type="url" inputmode="url" placeholder="https://pdf.pairzon.com/pdf/…" autocomplete="off" required />
+          <button id="analyze-btn" class="btn primary" type="submit">
+            <span class="btn-label">נתח</span><span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="intake-alt">
+          <button id="paste-btn" type="button" class="link-btn">הדבק מהלוח</button>
+          <span class="dot">·</span>
+          <label class="link-btn" for="pdf-file">העלאת קובץ PDF</label>
+          <input id="pdf-file" type="file" accept="application/pdf" hidden />
+        </div>
+        <p id="intake-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <div id="empty-state" class="empty">
+        <div class="empty-illus" aria-hidden="true">
+          <span>🥬</span><span>🧀</span><span>🥖</span><span>🧊</span>
+        </div>
+        <p>אחרי הניתוח תראו כאן כמה הוצאתם על כל תחום.<br />אפשר לתקן קטגוריה של מוצר – והאפליקציה תזכור את זה לפעם הבאה.</p>
+      </div>
+
+      <div id="result" hidden>
+        <div class="summary paper">
+          <div class="summary-main">
+            <div class="store" id="r-store"></div>
+            <div class="store-sub" id="r-sub"></div>
+          </div>
+          <div class="summary-total">
+            <span class="label">סה"כ</span>
+            <span class="amount" id="r-total"></span>
+            <span class="check" id="r-check"></span>
+          </div>
+        </div>
+
+        <div class="breakdown paper">
+          <div class="donut-wrap">
+            <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="פילוג לפי קטגוריות"></svg>
+            <div class="donut-center">
+              <span id="donut-label">כל הקטגוריות</span>
+              <strong id="donut-value"></strong>
+            </div>
+          </div>
+          <ul id="legend" class="legend"></ul>
+        </div>
+
+        <div class="items paper">
+          <div class="items-head">
+            <h2>פירוט מוצרים</h2>
+            <div class="items-actions">
+              <button id="export-receipt" class="btn ghost small" type="button">ייצוא CSV</button>
+              <button id="delete-receipt" class="btn ghost small danger" type="button">מחיקה</button>
+            </div>
+          </div>
+          <div id="item-groups"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRENDS -->
+    <section id="view-trends" class="view">
+      <div id="trends-empty" class="empty"><p>עדיין אין קבלות שמורות. נתחו קבלה ראשונה כדי לראות מגמות.</p></div>
+      <div id="trends-body" hidden>
+        <div class="kpis">
+          <div class="kpi paper"><span class="label">סה"כ הוצאות</span><strong id="k-total"></strong></div>
+          <div class="kpi paper"><span class="label">קבלות</span><strong id="k-count"></strong></div>
+          <div class="kpi paper"><span class="label">ממוצע לקנייה</span><strong id="k-avg"></strong></div>
+          <div class="kpi paper"><span class="label">ממוצע לחודש</span><strong id="k-month"></strong></div>
+        </div>
+        <div class="paper chart-card">
+          <div class="items-head">
+            <h2>הוצאות לפי חודש</h2>
+            <div class="seg" id="month-mode">
+              <button class="seg-btn active" data-mode="amount" type="button">₪</button>
+              <button class="seg-btn" data-mode="pct" type="button">%</button>
+            </div>
+          </div>
+          <div id="month-chart" class="month-chart"></div>
+          <ul id="month-legend" class="mini-legend"></ul>
+        </div>
+        <div class="paper chart-card">
+          <h2>פילוג מצטבר</h2>
+          <ul id="all-bars" class="bars"></ul>
+        </div>
+        <div class="row-actions">
+          <button id="export-all" class="btn ghost" type="button">ייצוא כל המוצרים ל‑CSV (ל‑Google Sheets)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div id="history-empty" class="empty"><p>אין קבלות שמורות עדיין.</p></div>
+      <div id="history-tools" class="history-tools" hidden>
+        <button id="history-export" class="btn ghost small" type="button">⬇ הורדת כל הרשימות (CSV)</button>
+      </div>
+      <ul id="history-list" class="history"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <nav class="foot-links" aria-label="קישורים משפטיים">
+      <a href="privacy.html">מדיניות פרטיות (Privacy Policy)</a>
+      <span aria-hidden="true">·</span>
+      <a href="terms.html">תנאי שימוש (Terms of Service)</a>
+    </nav>
+    <span id="app-version"></span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
