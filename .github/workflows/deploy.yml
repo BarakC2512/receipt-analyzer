@@ -59,7 +59,7 @@ jobs:
             src="$(find_app "$1")"
             echo "Using app from: $src"
             mkdir -p "$2"
-            cp -r "$src"/index.html "$src"/styles.css "$src"/js "$src"/vendor "$2"/
+            cp -r "$src"/*.html "$src"/styles.css "$src"/js "$src"/vendor "$2"/
           }
           extract "${{ steps.refs.outputs.prod }}" src_prod
           extract origin/dev src_dev
